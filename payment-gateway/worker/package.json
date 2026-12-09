@@ -1,0 +1,7 @@
+{
+  "name": "cedarhollow-mock-b909",
+  "private": true,
+  "description": "Cloudflare Worker host for the Cedar Hollow mock payment service (no real money)",
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy" }
+}

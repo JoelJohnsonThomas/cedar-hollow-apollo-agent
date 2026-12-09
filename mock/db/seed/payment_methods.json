@@ -1,0 +1,274 @@
+[
+  {
+    "method_id": "pm_01_card",
+    "account_id": "CH-200101",
+    "kind": "card",
+    "label": "Visa ending 4037",
+    "last4": "4037",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_02_card",
+    "account_id": "CH-200102",
+    "kind": "card",
+    "label": "Mastercard ending 4074",
+    "last4": "4074",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_03_card",
+    "account_id": "CH-200103",
+    "kind": "card",
+    "label": "Visa ending 4111",
+    "last4": "4111",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_03_bank",
+    "account_id": "CH-200103",
+    "kind": "bank",
+    "label": "Checking account ending 6139",
+    "last4": "6139",
+    "is_default": false
+  },
+  {
+    "method_id": "pm_04_card",
+    "account_id": "CH-200104",
+    "kind": "card",
+    "label": "Discover ending 4148",
+    "last4": "4148",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_05_card",
+    "account_id": "CH-200105",
+    "kind": "card",
+    "label": "Visa ending 4185",
+    "last4": "4185",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_06_card",
+    "account_id": "CH-200106",
+    "kind": "card",
+    "label": "Mastercard ending 4222",
+    "last4": "4222",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_07_card",
+    "account_id": "CH-200107",
+    "kind": "card",
+    "label": "Visa ending 4259",
+    "last4": "4259",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_08_card",
+    "account_id": "CH-200108",
+    "kind": "card",
+    "label": "Discover ending 4296",
+    "last4": "4296",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_09_card",
+    "account_id": "CH-200109",
+    "kind": "card",
+    "label": "Visa ending 4333",
+    "last4": "4333",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_10_card",
+    "account_id": "CH-200110",
+    "kind": "card",
+    "label": "Mastercard ending 4370",
+    "last4": "4370",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_11_card",
+    "account_id": "CH-200111",
+    "kind": "card",
+    "label": "Visa ending 4407",
+    "last4": "4407",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_12_card",
+    "account_id": "CH-200112",
+    "kind": "card",
+    "label": "Discover ending 4444",
+    "last4": "4444",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_13_card",
+    "account_id": "CH-200113",
+    "kind": "card",
+    "label": "Visa ending 4481",
+    "last4": "4481",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_14_card",
+    "account_id": "CH-200114",
+    "kind": "card",
+    "label": "Mastercard ending 4518",
+    "last4": "4518",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_15_card",
+    "account_id": "CH-200115",
+    "kind": "card",
+    "label": "Visa ending 4555",
+    "last4": "4555",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_16_card",
+    "account_id": "CH-200116",
+    "kind": "card",
+    "label": "Discover ending 4592",
+    "last4": "4592",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_17_card",
+    "account_id": "CH-200117",
+    "kind": "card",
+    "label": "Visa ending 4629",
+    "last4": "4629",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_18_card",
+    "account_id": "CH-200118",
+    "kind": "card",
+    "label": "Mastercard ending 4666",
+    "last4": "4666",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_19_card",
+    "account_id": "CH-200119",
+    "kind": "card",
+    "label": "Visa ending 4703",
+    "last4": "4703",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_20_card",
+    "account_id": "CH-200120",
+    "kind": "card",
+    "label": "Discover ending 4740",
+    "last4": "4740",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_21_card",
+    "account_id": "CH-200121",
+    "kind": "card",
+    "label": "Visa ending 4777",
+    "last4": "4777",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_22_card",
+    "account_id": "CH-200122",
+    "kind": "card",
+    "label": "Mastercard ending 4814",
+    "last4": "4814",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_23_card",
+    "account_id": "CH-200123",
+    "kind": "card",
+    "label": "Visa ending 4851",
+    "last4": "4851",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_24_card",
+    "account_id": "CH-200124",
+    "kind": "card",
+    "label": "Discover ending 4888",
+    "last4": "4888",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_25_card",
+    "account_id": "CH-200125",
+    "kind": "card",
+    "label": "Visa ending 4925",
+    "last4": "4925",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_26_card",
+    "account_id": "CH-200126",
+    "kind": "card",
+    "label": "Mastercard ending 4962",
+    "last4": "4962",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_26_bank",
+    "account_id": "CH-200126",
+    "kind": "bank",
+    "label": "Checking account ending 6438",
+    "last4": "6438",
+    "is_default": false
+  },
+  {
+    "method_id": "pm_27_card",
+    "account_id": "CH-200127",
+    "kind": "card",
+    "label": "Visa ending 4999",
+    "last4": "4999",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_28_card",
+    "account_id": "CH-200128",
+    "kind": "card",
+    "label": "Discover ending 5036",
+    "last4": "5036",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_29_card",
+    "account_id": "CH-200129",
+    "kind": "card",
+    "label": "Visa ending 5073",
+    "last4": "5073",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_30_card",
+    "account_id": "CH-200130",
+    "kind": "card",
+    "label": "Mastercard ending 5110",
+    "last4": "5110",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_31_card",
+    "account_id": "CH-200131",
+    "kind": "card",
+    "label": "Visa ending 5147",
+    "last4": "5147",
+    "is_default": true
+  },
+  {
+    "method_id": "pm_32_card",
+    "account_id": "CH-200132",
+    "kind": "card",
+    "label": "Discover ending 5184",
+    "last4": "5184",
+    "is_default": true
+  }
+]

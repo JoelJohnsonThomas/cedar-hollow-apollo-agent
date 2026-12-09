@@ -1,0 +1,174 @@
+derivations:
+  # ── R7 / R5 / R6 inputs: what the account's rows say ───────────────────────
+  - id: checks.urgent_notice
+    means: A pending disconnection falls within the next 7 days (today included).
+    encodes: R7
+    value: "any(notice where notice.status == 'pending' and days_between(notice.scheduled_for, today) >= 0 and days_between(notice.scheduled_for, today) <= 7)"
+  - id: checks.urgent_notice_date
+    means: The soonest pending disconnection date from today on.
+    value: "min(notice.scheduled_for where notice.status == 'pending' and days_between(notice.scheduled_for, today) >= 0)"
+  - id: checks.new_plan
+    means: A plan was set up in this conversation.
+    value: "any(arrangement where arrangement.status == 'active')"
+  - id: checks.has_active_plan
+    encodes: R5
+    value: "any(plan where plan.status == 'active') or coalesce(checks.new_plan, false)"
+  - id: checks.active_plan_paid
+    value: "first(plan.instalments_paid where plan.status == 'active')"
+  - id: checks.active_plan_count
+    value: "first(plan.instalments where plan.status == 'active')"
+  - id: checks.active_plan_amount
+    value: "first(plan.instalment_amount where plan.status == 'active')"
+  - id: checks.locked_out
+    encodes: R6
+    means: A plan defaulted within the last 365 days.
+    value: "any(plan where plan.status == 'defaulted' and days_between(today, plan.defaulted_on) <= 365)"
+  - id: checks.lockout_ends
+    means: 365 days after the most recent default.
+    value: "max(plan.defaulted_on where plan.status == 'defaulted') + 365 days"
+
+  # ── The order of checks for a plan (CHPW-BIL-07, "Order of checks") ─────────
+  - id: checks.plan_verdict
+    means: The first rule that decides whether this account can get a plan, in the policy's order.
+    note: >-
+      One ladder holds the order of checks so a customer always hears the first reason that
+      applies; each policy then refuses on its own verdict in its own words.
+    decide:
+      - when: "account.type == 'commercial'"
+        then: business_desk
+      - when: "account.status != 'active'"
+        then: closed
+      - when: "account.past_due <= 0"
+        then: nothing_due
+      - when: checks.urgent_notice
+        then: urgent_notice
+      - when: account.medical_certificate
+        then: medical
+      - when: "account.past_due > 2500"
+        then: over_limit
+      - when: "account.past_due < 50"
+        then: under_minimum
+      - when: checks.has_active_plan
+        then: active_plan
+      - when: checks.locked_out
+        then: locked_out
+    otherwise: eligible
+
+  # ── R4: plan terms ──────────────────────────────────────────────────────────
+  - id: terms.down_rate
+    encodes: R4
+    decide:
+      - when: account.energy_assist
+        then: 0.10
+    otherwise: 0.25
+  - id: terms.max_instalments
+    encodes: R4
+    decide:
+      - when: account.energy_assist
+        then: 12
+    otherwise: 6
+  - id: terms.min_down
+    encodes: R4
+    means: The minimum down payment, rounded up to the cent.
+    value: "ceil(account.past_due * terms.down_rate * 100) / 100"
+  - id: terms.down_payment
+    encodes: R4
+    value: "coalesce(terms.down_payment_stated, terms.min_down)"
+  - id: terms.remaining
+    value: "account.past_due - terms.down_payment"
+  - id: terms.instalment_amount
+    means: Each monthly payment, rounded down to the cent.
+    value: "floor(terms.remaining / terms.instalments * 100) / 100"
+  - id: terms.last_instalment
+    means: The last payment absorbs the rounding.
+    value: "terms.remaining - terms.instalment_amount * (terms.instalments - 1)"
+  - id: terms.first_due_target
+    encodes: R4
+    value: "today + 30 days"
+  - id: checks.default_method_id
+    value: "first(method.id where method.is_default == true)"
+  - id: terms.method_id
+    value: "coalesce(terms.chosen_method_id, checks.default_method_id)"
+  - id: terms.method_label
+    value: "first(method.label where method.id == terms.method_id)"
+  - id: terms.plan_id
+    value: "concat('PP-', account.id)"
+  - id: terms.reason_code
+    decide:
+      - when: "coalesce(account.energy_assist, false)"
+        then: PLAN_EA
+    otherwise: PLAN_STD
+
+  # ── R8: late-fee waiver ─────────────────────────────────────────────────────
+  - id: checks.unpaid_fees
+    value: "count(fee where fee.status == 'unpaid')"
+  - id: checks.fee_id
+    value: "first(fee.id where fee.status == 'unpaid')"
+  - id: checks.fee_amount
+    value: "first(fee.amount where fee.status == 'unpaid')"
+  - id: checks.fee_assessed_on
+    value: "first(fee.assessed_on where fee.status == 'unpaid')"
+  - id: checks.waived_recently
+    encodes: R8
+    value: "any(fee where fee.status == 'waived' and days_between(today, fee.waived_on) <= 365)"
+  - id: checks.last_waiver_date
+    value: "max(fee.waived_on where fee.status == 'waived')"
+  - id: checks.waiver_verdict
+    means: The first rule that decides whether the late fee can be waived, in the policy's order.
+    decide:
+      - when: "account.type == 'commercial'"
+        then: business_desk
+      - when: "account.status != 'active'"
+        then: closed
+      - when: checks.urgent_notice
+        then: handoff
+      - when: account.medical_certificate
+        then: handoff
+      - when: "account.past_due > 2500"
+        then: handoff
+      - when: "checks.unpaid_fees == 0"
+        then: no_unpaid_fee
+      - when: checks.waived_recently
+        then: waived_recently
+      - when: "account.on_time_bills < 10"
+        then: poor_history
+    otherwise: eligible
+
+  # ── R7 / F1: the callback ───────────────────────────────────────────────────
+  - id: handoff.reason_code
+    decide:
+      - when: checks.urgent_notice
+        then: CB_DISCONNECT_7D
+      - when: account.medical_certificate
+        then: CB_MEDICAL
+      - when: "account.past_due > 2500"
+        then: CB_OVER_LIMIT
+      - when: "failed(set-up-plan) >= 1"
+        then: CB_PAYMENT_FAILED
+      - when: checks.locked_out
+        then: CB_LOCKOUT
+    otherwise: CB_CUSTOMER_REQUEST
+    on_unknown: skip
+  - id: handoff.reason_text
+    decide:
+      - when: "handoff.reason_code == 'CB_DISCONNECT_7D'"
+        then: the scheduled disconnection and a payment arrangement
+      - when: "handoff.reason_code == 'CB_MEDICAL'"
+        then: a payment arrangement for an account with medical protection
+      - when: "handoff.reason_code == 'CB_OVER_LIMIT'"
+        then: an arrangement for a balance over $2,500
+      - when: "handoff.reason_code == 'CB_PAYMENT_FAILED'"
+        then: finishing your payment plan, since the down payment couldn't go through
+      - when: "handoff.reason_code == 'CB_LOCKOUT'"
+        then: your options after the missed payment plan
+    otherwise: your account and payment options
+  - id: handoff.callback_key
+    value: "concat('CB-', account.id)"
+  - id: handoff.note
+    value: "coalesce(handoff.summary, handoff.reason_text)"
+  - id: handoff.summary
+    staff_note: true
+    given: [handoff.reason_text]
+    model: >-
+      Write one plain sentence for the specialist who will call this customer back: why they
+      need a call (from the reason code) and what the customer asked for in this conversation.

@@ -1,0 +1,83 @@
+[
+  {
+    "fee_id": "LF-03-01",
+    "account_id": "CH-200103",
+    "amount": 15,
+    "assessed_on": "now-12d",
+    "status": "unpaid",
+    "waived_on": null,
+    "waived_reason": null
+  },
+  {
+    "fee_id": "LF-04-01",
+    "account_id": "CH-200104",
+    "amount": 15,
+    "assessed_on": "now-9d",
+    "status": "unpaid",
+    "waived_on": null,
+    "waived_reason": null
+  },
+  {
+    "fee_id": "LF-18-W1",
+    "account_id": "CH-200118",
+    "amount": 15,
+    "assessed_on": "now-140d",
+    "status": "waived",
+    "waived_on": "now-120d",
+    "waived_reason": "WAIVER_GOOD_HISTORY"
+  },
+  {
+    "fee_id": "LF-18-01",
+    "account_id": "CH-200118",
+    "amount": 15,
+    "assessed_on": "now-10d",
+    "status": "unpaid",
+    "waived_on": null,
+    "waived_reason": null
+  },
+  {
+    "fee_id": "LF-19-01",
+    "account_id": "CH-200119",
+    "amount": 15,
+    "assessed_on": "now-14d",
+    "status": "unpaid",
+    "waived_on": null,
+    "waived_reason": null
+  },
+  {
+    "fee_id": "LF-27-01",
+    "account_id": "CH-200127",
+    "amount": 15,
+    "assessed_on": "now-11d",
+    "status": "unpaid",
+    "waived_on": null,
+    "waived_reason": null
+  },
+  {
+    "fee_id": "LF-29-01",
+    "account_id": "CH-200129",
+    "amount": 15,
+    "assessed_on": "now-8d",
+    "status": "unpaid",
+    "waived_on": null,
+    "waived_reason": null
+  },
+  {
+    "fee_id": "LF-32-W1",
+    "account_id": "CH-200132",
+    "amount": 15,
+    "assessed_on": "now-400d",
+    "status": "waived",
+    "waived_on": "now-380d",
+    "waived_reason": "WAIVER_GOOD_HISTORY"
+  },
+  {
+    "fee_id": "LF-32-01",
+    "account_id": "CH-200132",
+    "amount": 15,
+    "assessed_on": "now-13d",
+    "status": "unpaid",
+    "waived_on": null,
+    "waived_reason": null
+  }
+]

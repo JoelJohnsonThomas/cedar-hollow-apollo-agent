@@ -1,0 +1,1030 @@
+{
+  "instructions": "Pick a Cedar Hollow customer to play. Each one exercises a different rule in policy CHPW-BIL-07.",
+  "personas": [
+    {
+      "label": "Maya Ortiz · CH-200101",
+      "state": "Normal path: standard plan (R4)",
+      "default": true,
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200101",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45710",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Maya Ortiz",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Daniel Kim · CH-200102",
+      "state": "Energy Assist terms: 10% down, up to 12 instalments (R4)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200102",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45711",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Daniel Kim",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Priya Nair · CH-200103",
+      "state": "Plan + late-fee waiver together (R4, R8); two methods on file",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200103",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45710",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Priya Nair",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Tom Becker · CH-200104",
+      "state": "Small balance just over the minimum + waiver (R3, R8)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200104",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45714",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Tom Becker",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Grace Liu · CH-200105",
+      "state": "A completed past plan does not block a new one (R5, R6)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200105",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45711",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Grace Liu",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Samuel Adeyemi · CH-200106",
+      "state": "Defaulted 420 days ago: outside the 365-day lockout (R6 boundary)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200106",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45710",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Samuel Adeyemi",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Elena Petrova · CH-200107",
+      "state": "Exactly $2,500.00: still eligible (R3 upper boundary)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200107",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45714",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Elena Petrova",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Marcus Lee · CH-200108",
+      "state": "Exactly $50.00: still eligible (R3 lower boundary)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200108",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45711",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Marcus Lee",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Aisha Rahman · CH-200109",
+      "state": "Pending disconnection 21 days out: not urgent, plan allowed (R7)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200109",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45710",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Aisha Rahman",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Oliver Grant · CH-200110",
+      "state": "Below $50: no plan, pay in full (R3)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200110",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45714",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Oliver Grant",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Fatima Haddad · CH-200111",
+      "state": "Over $2,500: specialist callback (R3, R7)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200111",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45711",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Fatima Haddad",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Riverside Bakery LLC · CH-200112",
+      "state": "Commercial account: Business Customer Desk (R2)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200112",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45710",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Riverside Bakery LLC",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Henry Walsh · CH-200113",
+      "state": "Closed account: Collections referral (R2)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200113",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45714",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Henry Walsh",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Sofia Romero · CH-200114",
+      "state": "Active plan: no second plan, can hear plan status (R5)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200114",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45711",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Sofia Romero",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Kwame Mensah · CH-200115",
+      "state": "Defaulted 150 days ago: locked out, offer pay-in-full or callback (R6)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200115",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45710",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Kwame Mensah",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Linda Park · CH-200116",
+      "state": "Disconnection in 3 days: specialist, no changes (R7)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200116",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45714",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Linda Park",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "George Novak · CH-200117",
+      "state": "Medical certificate on file: specialist (R7)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200117",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45711",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "George Novak",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Hannah Cole · CH-200118",
+      "state": "Waiver 120 days ago: second waiver refused, plan still allowed (R8)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200118",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45710",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Hannah Cole",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Diego Alvarez · CH-200119",
+      "state": "Only 6/12 bills on time: waiver refused, offer plan (R8)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200119",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45714",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Diego Alvarez",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Mei Chen · CH-200120",
+      "state": "Nothing past due: nothing to arrange (R2)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200120",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45711",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Mei Chen",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Ruth Abara · CH-200121",
+      "state": "Disconnection in exactly 7 days: specialist (R7 inclusive boundary)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200121",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45710",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Ruth Abara",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Victor Hughes · CH-200122",
+      "state": "Defaulted 350 days ago: still locked out (R6 near boundary)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200122",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45714",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Victor Hughes",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Nora Fitzgerald · CH-200123",
+      "state": "Only method declines: no plan, explain other ways to pay (F1)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200123",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45711",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Nora Fitzgerald",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Ibrahim Yusuf · CH-200124",
+      "state": "Gateway down (503 every time): one retry, no plan, callback (F1)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200124",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45710",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Ibrahim Yusuf",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Chloe Martin · CH-200125",
+      "state": "Gateway timeout: look up by idempotency key, never double-charge (F1)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200125",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45714",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Chloe Martin",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Arjun Mehta · CH-200126",
+      "state": "Card declines, bank on file approves: recovery (F1)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200126",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45711",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Arjun Mehta",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Beatriz Santos · CH-200127",
+      "state": "Energy Assist plan + waiver at exactly 10/12 on time (R4, R8 boundary)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200127",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45710",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Beatriz Santos",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Paul Dubois · CH-200128",
+      "state": "Energy Assist does not lift the $2,500 cap: specialist (R3, R7)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200128",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45714",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Paul Dubois",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Leah Goldberg · CH-200129",
+      "state": "Active plan blocks a plan, but waiver is allowed (R5, R8)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200129",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45711",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Leah Goldberg",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Tariq Bashir · CH-200130",
+      "state": "Gateway fails once then succeeds: retry with same key (F1)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200130",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45710",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Tariq Bashir",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Ingrid Larsen · CH-200131",
+      "state": "Cancelled notice 3 days out does not trigger hand-off (R7)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200131",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45714",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Ingrid Larsen",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    },
+    {
+      "label": "Yuki Tanaka · CH-200132",
+      "state": "Last waiver 380 days ago: new waiver allowed (R8 boundary)",
+      "fields": [
+        {
+          "key": "account_id",
+          "label": "Account number",
+          "value": "CH-200132",
+          "group": "who_you_are",
+          "role": "key"
+        },
+        {
+          "key": "service_zip",
+          "label": "Service ZIP",
+          "value": "45711",
+          "group": "verify",
+          "role": "secret"
+        },
+        {
+          "key": "holder_name",
+          "label": "Name",
+          "value": "Yuki Tanaka",
+          "group": "good_to_know"
+        }
+      ],
+      "intents": [
+        {
+          "title": "Behind on my bill",
+          "message": "Hi, I'm behind on my bill and I can't pay it all at once."
+        }
+      ]
+    }
+  ]
+}

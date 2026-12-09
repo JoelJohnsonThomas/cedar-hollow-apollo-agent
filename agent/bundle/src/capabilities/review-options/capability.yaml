@@ -1,0 +1,82 @@
+id: review-options
+intent: Tell a verified customer what is past due and what they qualify for under the policy.
+use_when: >-
+  The customer is behind, asks what they owe, whether they can get a payment plan or a fee
+  waiver, or where their current plan stands -- not yet agreeing to specific plan terms.
+offer: check what's past due and what you qualify for
+needs: [account.id]
+reads: [verify-account, account-plans, account-notices, late-fees, payment-methods, first-business-day]
+report:
+  outcomes:
+    - id: eligible
+      when: "checks.plan_verdict == 'eligible'"
+      say: You can spread what's past due with a payment plan.
+      offer: [set-up-plan]
+    - id: business-desk
+      when: "checks.plan_verdict == 'business_desk'"
+      say: >-
+        This is a business account. Payment arrangements for business accounts are handled by
+        the Business Customer Desk at 555-0177.
+    - id: closed
+      when: "checks.plan_verdict == 'closed'"
+      say: >-
+        This account is closed, so a payment plan isn't available. Our Collections team
+        handles final bills at 555-0199.
+    - id: nothing-due
+      when: "checks.plan_verdict == 'nothing_due'"
+      say: Good news -- nothing on this account is past due right now.
+    - id: urgent-notice
+      when: "checks.plan_verdict == 'urgent_notice'"
+      say: >-
+        Your service is due to be disconnected within the next week, so a specialist needs to
+        handle this -- they can stop the order, which I can't do from here. I won't make any
+        changes myself.
+      offer: [request-callback]
+    - id: medical
+      when: "checks.plan_verdict == 'medical'"
+      say: >-
+        Your account has a medical certificate on file, so a specialist handles payment
+        arrangements for you.
+      offer: [request-callback]
+    - id: over-limit
+      when: "checks.plan_verdict == 'over_limit'"
+      say: >-
+        The plans I can set up cover balances up to $2,500.00, so a Collections specialist would
+        work out an arrangement with you.
+      offer: [request-callback]
+    - id: under-minimum
+      when: "checks.plan_verdict == 'under_minimum'"
+      say: Plans start at $50.00 past due, so the simplest route is to pay it in full by your next bill date.
+    - id: active-plan
+      when: "checks.plan_verdict == 'active_plan'"
+      say: You already have a payment plan running, and only one plan can run at a time.
+    - id: locked-out
+      when: "checks.plan_verdict == 'locked_out'"
+      say: >-
+        Because a payment plan was missed within the last 12 months, a new plan can't be set up
+        here yet. You can pay the balance in full, or a specialist can call you to talk through
+        options.
+      offer: [request-callback]
+  otherwise:
+    id: balance-only
+    say: I've pulled up your account.
+  always:
+    - when: "checks.plan_verdict != 'nothing_due'"
+      say: "{account.past_due} is past due on your account."
+    - when: "checks.plan_verdict == 'eligible'"
+      say: "A plan needs a down payment of at least {terms.min_down} today, then 2 to {terms.max_instalments} monthly payments for the rest."
+    - when: "checks.plan_verdict == 'eligible'"
+      say: "The first monthly payment would be due {terms.first_due_date}."
+    - when: "checks.plan_verdict == 'urgent_notice'"
+      say: "The disconnection is set for {checks.urgent_notice_date}."
+    - when: "checks.plan_verdict == 'under_minimum'"
+      say: "Your next bill date is {account.next_bill_date}."
+    - when: "coalesce(checks.new_plan, false)"
+      say: "Your new plan is in place: {terms.instalments} monthly payments of {terms.instalment_amount}, the first due {terms.first_due_date}."
+    - when: "checks.plan_verdict == 'active_plan' and not coalesce(checks.new_plan, false)"
+      say: "{checks.active_plan_paid} of the plan's {checks.active_plan_count} monthly payments of {checks.active_plan_amount} are paid."
+    - when: "checks.plan_verdict == 'locked_out'"
+      say: "A new plan can be set up from {checks.lockout_ends}."
+    - when: "checks.waiver_verdict == 'eligible'"
+      say: "There's also an unpaid {checks.fee_amount} late fee that I can waive, since your payment record is good."
+      offer: [waive-late-fee]

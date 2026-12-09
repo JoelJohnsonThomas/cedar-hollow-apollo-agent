@@ -1,0 +1,21 @@
+id: waive-late-fee
+intent: Waive the customer's unpaid late fee when their record qualifies.
+use_when: >-
+  The customer asks to remove, waive, refund or forgive a late fee or late charge on their
+  account. Not for disputing the bill itself.
+offer: waive a late fee
+needs: [account.id]
+reads: [verify-account, late-fees, account-notices]
+changes: [waive-fee]
+confirm:
+  show:
+    - "The {checks.fee_amount} late fee from {checks.fee_assessed_on} is removed from your account."
+report:
+  outcomes:
+    - id: waived
+      when: "outcome('waive-fee') == 'found'"
+      say: Done -- that late fee is off your account.
+  otherwise:
+    id: not-confirmed
+    say: I couldn't confirm the late fee was removed, so please don't count on it yet.
+    offer: [request-callback]

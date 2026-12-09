@@ -1,0 +1,70 @@
+connections:
+  - id: mock-db
+    base_url: https://api-v3.aui.io/api/mock-db/api/agents/6b09b823c3660743a44c2e35/apis
+    auth:
+      method: bearer
+      token_env: MOCKDB_TOKEN
+    headers:
+      X-Session-Key: "{session_id}"
+    operations:
+      verify-account:
+        method: POST
+        path: /verify-account/execute
+        rows: $.data.rows
+      account-plans:
+        method: POST
+        path: /get-payment-plans/execute
+        rows: $.data.rows
+        pagination:
+          style: offset
+          request: offset
+          max_pages: 10
+        more: $.data.hasMore
+      account-notices:
+        method: POST
+        path: /get-disconnection-notices/execute
+        rows: $.data.rows
+        pagination:
+          style: offset
+          request: offset
+          max_pages: 10
+        more: $.data.hasMore
+      payment-methods:
+        method: POST
+        path: /get-payment-methods/execute
+        rows: $.data.rows
+      late-fees:
+        method: POST
+        path: /get-late-fees/execute
+        rows: $.data.rows
+        pagination:
+          style: offset
+          request: offset
+          max_pages: 10
+        more: $.data.hasMore
+      first-business-day:
+        method: POST
+        path: /business-days-from/execute
+        rows: $.data.rows
+      waive-fee:
+        method: POST
+        path: /waive-late-fee/execute
+        rows: $.data.rows
+      create-callback:
+        method: POST
+        path: /create-callback/execute
+        rows: $.data.rows
+
+  # Mock payment service (payment-gateway/ in the repo), hosted as a Cloudflare Worker. A stub: no real money.
+  - id: payment-gateway
+    base_url: https://chpw-mock-payments.cedarhollow-mock-b909.workers.dev
+    auth:
+      method: bearer
+      token_env: GATEWAY_TOKEN
+    headers:
+      X-Session-Key: "{session_id}"
+    operations:
+      create-arrangement:
+        method: POST
+        path: /v1/arrangements
+        rows: $.rows

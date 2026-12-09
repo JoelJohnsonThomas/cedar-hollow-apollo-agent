@@ -1,0 +1,139 @@
+sources:
+  # ── Mock CIS (Apollo mock DB) ───────────────────────────────────────────────
+  - id: verify-account
+    kind: system_of_record
+    means: The customer's account, returned only when the account number and the service ZIP both match.
+    holds: [account]
+    keyed_by:
+      account_id: login.account_number
+      service_zip: login.zip
+    connection: mock-db
+    map:
+      account_id: id
+      account_type: type
+      past_due_balance: past_due
+      on_time_bills_12m: on_time_bills
+    note: R1. Keyed by what the customer says; everything it holds is a source fact, so a mismatch establishes nothing.
+
+  - id: account-plans
+    kind: system_of_record
+    limit: 50
+    means: Every payment plan on the verified account -- running, paid off, or broken.
+    holds: [plan]
+    keyed_by:
+      account_id: account.id
+    connection: mock-db
+    map:
+      plan_id: id
+
+  - id: account-notices
+    kind: system_of_record
+    limit: 50
+    means: Disconnection notices on the verified account.
+    holds: [notice]
+    keyed_by:
+      account_id: account.id
+    connection: mock-db
+    map:
+      notice_id: id
+
+  - id: payment-methods
+    kind: system_of_record
+    means: The payment methods on file for the verified account.
+    holds: [method]
+    keyed_by:
+      account_id: account.id
+    connection: mock-db
+    map:
+      method_id: id
+
+  - id: late-fees
+    kind: system_of_record
+    limit: 50
+    means: Late fees on the verified account, unpaid and waived.
+    holds: [fee]
+    keyed_by:
+      account_id: account.id
+    connection: mock-db
+    map:
+      fee_id: id
+
+  - id: first-business-day
+    kind: system_of_record
+    means: The first business day on or after a date, from the company calendar built on real US federal holidays.
+    holds: [terms.first_due_date]
+    keyed_by:
+      on_or_after: terms.first_due_target
+    connection: mock-db
+    map:
+      date: first_due_date
+
+  # ── Writes ──────────────────────────────────────────────────────────────────
+  - id: create-arrangement
+    kind: system_of_record
+    means: >-
+      Creates a payment plan through the payment service in one call: it charges the down
+      payment to a payment method on file and records the plan only if that charge is approved.
+    writes: arrangement
+    reversible: false
+    identified_by: [terms.plan_id, terms.method_id, terms.down_payment, terms.instalments]
+    holds: [arrangement]
+    connection: payment-gateway
+    body:
+      plan_id: terms.plan_id
+      account_id: account.id
+      method_id: terms.method_id
+      down_payment: terms.down_payment
+      instalments: terms.instalments
+      instalment_amount: terms.instalment_amount
+      first_due_date: terms.first_due_date
+      reason_code: terms.reason_code
+    internal: [reason_code]
+    map:
+      arrangement_id: id
+    errors:
+      - id: card_declined
+        when: "error_code('create-arrangement') == 'card_declined'"
+        means: The card issuer or bank declined the down payment; nothing was charged and no plan was made.
+        recover: reconsider
+        recover_with: terms.chosen_method_id
+      - id: gateway_unavailable
+        when: "outcome('create-arrangement') == 'unavailable'"
+        means: The payment service could not be reached; nothing is known to be charged.
+        recover: retry
+    note: >-
+      F1. Atomic on the service side: no plan without an approved charge. identified_by makes a
+      retry send the same Idempotency-Key, so the service returns the first result and never
+      charges twice.
+
+  - id: waive-fee
+    kind: system_of_record
+    means: Marks the unpaid late fee as waived.
+    writes: fee
+    reversible: false
+    identified_by: [checks.fee_id]
+    holds: [fee]
+    connection: mock-db
+    body:
+      fee_id: checks.fee_id
+      account_id: account.id
+    map:
+      fee_id: id
+
+  - id: create-callback
+    kind: system_of_record
+    means: Files a request for a specialist to phone the customer.
+    writes: callback
+    reversible: true
+    identified_by: [handoff.callback_key]
+    holds: [callback]
+    connection: mock-db
+    body:
+      callback_id: handoff.callback_key
+      account_id: account.id
+      reason_code: handoff.reason_code
+      summary: handoff.note
+      preferred_time: handoff.preferred_time
+    internal: [reason_code, summary]
+    map:
+      callback_id: id

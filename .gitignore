@@ -1,0 +1,21 @@
+# Office documents
+*.docx
+node_modules/
+.DS_Store
+.env
+agent/bundle/tmp/
+payment-gateway/worker/.wrangler/
+# AUI-provided reference material pulled into the checkout (re-created by `apollo pull`)
+agent/.claude/
+agent/.cursor/
+agent/AGENTS.md
+agent/CLAUDE.md
+agent/schemas/
+agent/.apollo/
+# local test logs
+tests/transcripts/_last-run.json
+# Personal working notes
+docs/explain-it.md
+docs/design-worksheet.md
+docs/questions-for-aui.md
+*.zip

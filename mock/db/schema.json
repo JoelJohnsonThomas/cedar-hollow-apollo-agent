@@ -1,0 +1,100 @@
+{
+  "_comment": "Mock CIS for Cedar Hollow Power & Water. Collections are listed parent-first (FKs need the parent). reldate columns hold relative tokens like now-150d that stay fresh. Seed files: mock/db/seed/<collection>.json",
+  "collections": [
+    {
+      "name": "accounts",
+      "seedMode": "upsert",
+      "columns": [
+        { "name": "account_id", "type": "text", "primaryKey": true },
+        { "name": "holder_name", "type": "text" },
+        { "name": "service_zip", "type": "text" },
+        { "name": "account_type", "type": "text" },
+        { "name": "status", "type": "text" },
+        { "name": "past_due_balance", "type": "number" },
+        { "name": "oldest_unpaid_since", "type": "reldate" },
+        { "name": "next_bill_date", "type": "reldate" },
+        { "name": "energy_assist", "type": "boolean" },
+        { "name": "medical_certificate", "type": "boolean" },
+        { "name": "on_time_bills_12m", "type": "integer" }
+      ]
+    },
+    {
+      "name": "late_fees",
+      "seedMode": "replace",
+      "columns": [
+        { "name": "fee_id", "type": "text", "primaryKey": true },
+        { "name": "account_id", "type": "text", "references": "accounts.account_id" },
+        { "name": "amount", "type": "number" },
+        { "name": "assessed_on", "type": "reldate" },
+        { "name": "status", "type": "text" },
+        { "name": "waived_on", "type": "reldate" },
+        { "name": "waived_reason", "type": "text" }
+      ]
+    },
+    {
+      "name": "payment_plans",
+      "seedMode": "replace",
+      "columns": [
+        { "name": "plan_id", "type": "text", "primaryKey": true },
+        { "name": "account_id", "type": "text", "references": "accounts.account_id" },
+        { "name": "status", "type": "text" },
+        { "name": "created_on", "type": "reldate" },
+        { "name": "total_amount", "type": "number" },
+        { "name": "down_payment", "type": "number" },
+        { "name": "instalments", "type": "integer" },
+        { "name": "instalment_amount", "type": "number" },
+        { "name": "first_due_date", "type": "reldate" },
+        { "name": "instalments_paid", "type": "integer" },
+        { "name": "defaulted_on", "type": "reldate" },
+        { "name": "down_payment_charge_id", "type": "text" },
+        { "name": "reason_code", "type": "text" }
+      ]
+    },
+    {
+      "name": "disconnection_notices",
+      "seedMode": "replace",
+      "columns": [
+        { "name": "notice_id", "type": "text", "primaryKey": true },
+        { "name": "account_id", "type": "text", "references": "accounts.account_id" },
+        { "name": "issued_on", "type": "reldate" },
+        { "name": "scheduled_for", "type": "reldate" },
+        { "name": "status", "type": "text" }
+      ]
+    },
+    {
+      "name": "payment_methods",
+      "seedMode": "replace",
+      "columns": [
+        { "name": "method_id", "type": "text", "primaryKey": true },
+        { "name": "account_id", "type": "text", "references": "accounts.account_id" },
+        { "name": "kind", "type": "text" },
+        { "name": "label", "type": "text" },
+        { "name": "last4", "type": "text" },
+        { "name": "is_default", "type": "boolean" }
+      ]
+    },
+    {
+      "name": "callbacks",
+      "seedMode": "replace",
+      "columns": [
+        { "name": "callback_id", "type": "text", "primaryKey": true },
+        { "name": "account_id", "type": "text", "references": "accounts.account_id" },
+        { "name": "reason_code", "type": "text" },
+        { "name": "summary", "type": "text" },
+        { "name": "preferred_time", "type": "text" },
+        { "name": "requested_on", "type": "reldate" },
+        { "name": "status", "type": "text" }
+      ]
+    },
+    {
+      "name": "business_calendar",
+      "seedMode": "replace",
+      "columns": [
+        { "name": "date", "type": "text", "primaryKey": true },
+        { "name": "weekday", "type": "text" },
+        { "name": "is_business_day", "type": "boolean" },
+        { "name": "holiday_name", "type": "text" }
+      ]
+    }
+  ]
+}

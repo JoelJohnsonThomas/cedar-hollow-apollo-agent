@@ -1,0 +1,453 @@
+facts:
+  # ── What the customer gives to be verified (R1) ─────────────────────────────
+  - id: login.account_number
+    type: text
+    known_from: conversation
+    means: The account number the customer gives, before it is checked against the service ZIP.
+    ask_as: What's your account number? It starts with CH.
+    looks_like: 'CH-\d{6}'
+    normalize:
+      - match: '(?i)\s*ch[\s-]*(\d{6})\s*'
+        replace: 'CH-\1'
+    hint: It's printed at the top of every bill -- the letters CH and six digits.
+
+  - id: login.zip
+    type: text
+    known_from: conversation
+    means: The ZIP code of the address where the customer gets service, given to verify the account.
+    ask_as: And what's the ZIP code of the address where you get service?
+    looks_like: '(?<![\d-])\d{5}(?!\d)'
+    public: false
+
+  # ── The verified account (only known when number AND ZIP match) ─────────────
+  - id: account.id
+    type: text
+    known_from: source
+    source: verify-account
+    means: The verified account number -- established only when the account number and service ZIP match the record.
+  - id: account.holder_name
+    type: text
+    known_from: source
+    source: verify-account
+    means: The name on the account.
+  - id: account.type
+    type: enum
+    one_of: [residential, commercial]
+    known_from: source
+    source: verify-account
+    means: Whether the account is a home (residential) or a business (commercial) account.
+  - id: account.status
+    type: enum
+    one_of: [active, closed]
+    known_from: source
+    source: verify-account
+    means: Whether the account is active or closed (final-billed).
+  - id: account.past_due
+    type: money
+    currency: USD
+    known_from: source
+    source: verify-account
+    means: The amount on the account that is past due.
+    read_back_as: Total past-due balance
+  - id: account.next_bill_date
+    type: date
+    known_from: source
+    source: verify-account
+    means: The date of the account's next bill.
+  - id: account.energy_assist
+    type: boolean
+    known_from: source
+    source: verify-account
+    means: Whether the customer is enrolled in the Energy Assist low-income program, which gives easier plan terms.
+  - id: account.medical_certificate
+    type: boolean
+    known_from: source
+    source: verify-account
+    means: Whether a medical certificate is on file, which protects the account and sends arrangements to a specialist.
+  - id: account.on_time_bills
+    type: number
+    known_from: source
+    source: verify-account
+    means: How many of the last 12 bills were paid on time.
+
+  # ── Existing payment plans ──────────────────────────────────────────────────
+  - id: plan.id
+    type: text
+    known_from: source
+    source: account-plans
+    public: false
+    means: The system's id for a payment plan.
+  - id: plan.status
+    type: enum
+    one_of: [active, completed, defaulted]
+    known_from: source
+    source: account-plans
+    means: Whether a payment plan is running, was paid off, or was broken (defaulted).
+  - id: plan.created_on
+    type: date
+    known_from: source
+    source: account-plans
+    means: The day the plan was set up.
+  - id: plan.instalments
+    type: number
+    known_from: source
+    source: account-plans
+    means: How many monthly payments the plan has.
+  - id: plan.instalments_paid
+    type: number
+    known_from: source
+    source: account-plans
+    means: How many of the plan's monthly payments have been paid.
+  - id: plan.instalment_amount
+    type: money
+    currency: USD
+    known_from: source
+    source: account-plans
+    means: The amount of each monthly payment on the plan.
+  - id: plan.defaulted_on
+    type: date
+    known_from: source
+    source: account-plans
+    means: The day a broken plan was marked as defaulted.
+
+  # ── Disconnection notices ───────────────────────────────────────────────────
+  - id: notice.id
+    type: text
+    known_from: source
+    source: account-notices
+    public: false
+    means: The system's id for a disconnection notice.
+  - id: notice.scheduled_for
+    type: date
+    known_from: source
+    source: account-notices
+    means: The day the disconnection is scheduled for.
+  - id: notice.status
+    type: enum
+    one_of: [pending, cancelled, completed]
+    known_from: source
+    source: account-notices
+    means: Whether the disconnection is still pending, was cancelled, or was carried out.
+
+  # ── Payment methods on file ─────────────────────────────────────────────────
+  - id: method.id
+    type: text
+    known_from: source
+    source: payment-methods
+    public: false
+    means: The payment gateway's token for a payment method on file.
+  - id: method.label
+    type: text
+    known_from: source
+    source: payment-methods
+    means: How the customer knows a payment method, like "Visa ending 4148" or "Checking account ending 6139".
+  - id: method.kind
+    type: enum
+    one_of: [card, bank]
+    known_from: source
+    source: payment-methods
+    means: Whether the payment method is a card or a bank account.
+    spoken_as:
+      card: [card, credit card, debit card]
+      bank: [bank account, checking account, checking]
+  - id: method.is_default
+    type: boolean
+    known_from: source
+    source: payment-methods
+    means: Whether this is the account's default payment method.
+
+  # ── Late fees ───────────────────────────────────────────────────────────────
+  - id: fee.id
+    type: text
+    known_from: source
+    source: late-fees
+    public: false
+    means: The system's id for a late fee.
+  - id: fee.amount
+    type: money
+    currency: USD
+    known_from: source
+    source: late-fees
+    means: The amount of a late fee.
+  - id: fee.assessed_on
+    type: date
+    known_from: source
+    source: late-fees
+    means: The day the late fee was added to the account.
+  - id: fee.status
+    type: enum
+    one_of: [unpaid, waived, paid]
+    known_from: source
+    source: late-fees
+    means: Whether the late fee is unpaid, was waived, or was paid.
+  - id: fee.waived_on
+    type: date
+    known_from: source
+    source: late-fees
+    means: The day a late fee was waived.
+
+  # ── The plan the customer is agreeing to ────────────────────────────────────
+  - id: terms.down_payment_stated
+    type: money
+    currency: USD
+    known_from: conversation
+    means: A down payment amount the customer names for today, when they want to pay more than the minimum (or ask about less).
+    ask_as: How much would you like to pay today as the down payment?
+  - id: terms.down_payment
+    type: money
+    currency: USD
+    known_from: derived
+    means: The down payment charged today -- the amount the customer named, else the plan's minimum.
+    read_back_as: Down payment today
+  - id: terms.instalments
+    type: number
+    known_from: conversation
+    means: How many monthly payments the customer chooses to spread the rest over.
+    ask_as: Over how many monthly payments would you like to spread the rest?
+    read_back_as: Number of monthly payments
+  - id: terms.chosen_method_id
+    type: text
+    known_from: conversation
+    refers: method
+    public: false
+    means: A payment method on file the customer names for the down payment instead of their default one.
+    ask_as: Which other payment method on file would you like to use?
+  - id: terms.method_id
+    type: text
+    known_from: derived
+    public: false
+    means: The payment method on file the down payment is charged to -- the one the customer named, else the account's default.
+    read_back_as: Payment method
+  - id: terms.method_label
+    type: text
+    known_from: derived
+    public: false
+    means: The label of the payment method the customer chose, used to check it is on file.
+  - id: terms.down_rate
+    type: number
+    known_from: derived
+    means: The minimum down payment as a share of the past-due balance (25%, or 10% with Energy Assist).
+  - id: terms.min_down
+    type: money
+    currency: USD
+    known_from: derived
+    means: The smallest down payment a plan accepts for this account.
+  - id: terms.max_instalments
+    type: number
+    known_from: derived
+    means: The most monthly payments a plan may have for this account (6, or 12 with Energy Assist).
+  - id: terms.remaining
+    type: money
+    currency: USD
+    known_from: derived
+    means: What is left to spread over the monthly payments after the down payment.
+  - id: terms.instalment_amount
+    type: money
+    currency: USD
+    known_from: derived
+    means: The amount of each monthly payment.
+  - id: terms.last_instalment
+    type: money
+    currency: USD
+    known_from: derived
+    means: The amount of the last monthly payment, which absorbs any rounding.
+  - id: terms.first_due_target
+    type: date
+    known_from: derived
+    public: false
+    means: Thirty days from today, before moving off weekends and holidays.
+  - id: terms.first_due_date
+    type: date
+    known_from: source
+    source: first-business-day
+    means: The day the first monthly payment is due -- 30 days out, moved to the next business day.
+  - id: terms.plan_id
+    type: text
+    known_from: derived
+    public: false
+    means: The id the new plan is recorded under.
+  - id: terms.reason_code
+    type: text
+    known_from: derived
+    public: false
+    means: The policy reason code recorded on the new plan (standard or Energy Assist terms).
+
+  # ── The new arrangement (down payment charged + plan created, in one call) ──
+  - id: arrangement.id
+    type: text
+    known_from: source
+    source: create-arrangement
+    means: The reference number of the new payment plan.
+  - id: arrangement.status
+    type: enum
+    one_of: [active, not_created]
+    known_from: source
+    source: create-arrangement
+    means: Whether the new payment plan is in place.
+  - id: arrangement.charge_id
+    type: text
+    known_from: source
+    source: create-arrangement
+    means: The confirmation number of the down-payment charge.
+  - id: arrangement.down_payment
+    type: money
+    currency: USD
+    known_from: source
+    source: create-arrangement
+    means: The down payment the payment service charged.
+
+  # ── The policy's checks, each worked out once ───────────────────────────────
+  - id: checks.default_method_id
+    type: text
+    known_from: derived
+    public: false
+    means: The account's default payment method on file.
+  - id: checks.urgent_notice
+    type: boolean
+    known_from: derived
+    means: Whether a pending disconnection is scheduled within the next 7 days.
+  - id: checks.urgent_notice_date
+    type: date
+    known_from: derived
+    means: The day of the soonest pending disconnection.
+  - id: checks.new_plan
+    type: boolean
+    known_from: derived
+    means: Whether a payment plan was set up in this conversation.
+  - id: checks.has_active_plan
+    type: boolean
+    known_from: derived
+    means: Whether the account already has a payment plan running.
+  - id: checks.active_plan_paid
+    type: number
+    known_from: derived
+    means: How many payments of the running plan have been made.
+  - id: checks.active_plan_count
+    type: number
+    known_from: derived
+    means: How many payments the running plan has in total.
+  - id: checks.active_plan_amount
+    type: money
+    currency: USD
+    known_from: derived
+    means: The monthly payment on the running plan.
+  - id: checks.locked_out
+    type: boolean
+    known_from: derived
+    means: Whether a plan on the account defaulted within the last 365 days.
+  - id: checks.lockout_ends
+    type: date
+    known_from: derived
+    means: The day the 12-month lockout after a broken plan ends.
+  - id: checks.plan_verdict
+    type: enum
+    one_of: [business_desk, closed, nothing_due, urgent_notice, medical, over_limit, under_minimum, active_plan, locked_out, eligible]
+    known_from: derived
+    means: The first rule in the policy's order of checks that decides whether this account can get a plan.
+  - id: checks.unpaid_fees
+    type: number
+    known_from: derived
+    means: How many late fees on the account are unpaid.
+  - id: checks.fee_id
+    type: text
+    known_from: derived
+    public: false
+    means: The unpaid late fee that a waiver would remove.
+  - id: checks.fee_amount
+    type: money
+    currency: USD
+    known_from: derived
+    means: The amount of the unpaid late fee.
+  - id: checks.fee_assessed_on
+    type: date
+    known_from: derived
+    means: The day the unpaid late fee was added.
+  - id: checks.waived_recently
+    type: boolean
+    known_from: derived
+    means: Whether a late fee on the account was waived within the last 365 days.
+  - id: checks.last_waiver_date
+    type: date
+    known_from: derived
+    means: The day a late fee was last waived on the account.
+  - id: checks.waiver_verdict
+    type: enum
+    one_of: [business_desk, closed, handoff, no_unpaid_fee, waived_recently, poor_history, eligible]
+    known_from: derived
+    means: The first rule in the policy's order of checks that decides whether the late fee can be waived.
+
+  # ── The hand-off to a specialist ────────────────────────────────────────────
+  - id: handoff.preferred_time
+    type: text
+    known_from: conversation
+    means: When the customer would like the specialist to call.
+    ask_as: When's a good time for a specialist to call you?
+    read_back_as: Best time to call
+  - id: handoff.reason_code
+    type: enum
+    one_of: [CB_DISCONNECT_7D, CB_MEDICAL, CB_OVER_LIMIT, CB_LOCKOUT, CB_PAYMENT_FAILED, CB_CUSTOMER_REQUEST]
+    known_from: derived
+    public: false
+    means: The policy reason code recorded on the callback.
+  - id: handoff.reason_text
+    type: text
+    known_from: derived
+    means: Why the specialist is calling, in the customer's terms.
+  - id: handoff.callback_key
+    type: text
+    known_from: derived
+    public: false
+    means: The key the callback request is filed under.
+  - id: callback.id
+    type: text
+    known_from: source
+    source: create-callback
+    means: The reference number of the filed callback request.
+  - id: handoff.summary
+    type: text
+    known_from: derived
+    public: false
+    means: A one-sentence note for the specialist on why the customer needs a call.
+  - id: handoff.note
+    type: text
+    known_from: derived
+    public: false
+    means: The note filed with the callback -- the written summary, or the plain reason when none could be written.
+
+records:
+  - id: account
+    means: A Cedar Hollow customer account, verified by account number and service ZIP.
+    key: account.id
+    known_as: account.holder_name
+    known_from: source
+  - id: plan
+    means: A payment plan on the account, running, paid off or broken.
+    key: plan.id
+    known_from: source
+    at_most: 50
+    may_be_empty: true
+  - id: notice
+    means: A disconnection notice on the account.
+    key: notice.id
+    known_from: source
+    at_most: 50
+    may_be_empty: true
+  - id: method
+    means: A payment method on file for the account.
+    key: method.id
+    known_as: method.label
+    known_from: source
+  - id: fee
+    means: A late fee on the account.
+    key: fee.id
+    known_from: source
+    at_most: 50
+    may_be_empty: true
+  - id: arrangement
+    means: A new payment plan created by the payment service once its down payment was approved.
+    key: arrangement.id
+    known_from: source
+  - id: callback
+    means: A request for a specialist to call the customer back.
+    key: callback.id
+    known_from: source

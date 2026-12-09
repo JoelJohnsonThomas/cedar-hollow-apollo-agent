@@ -1,0 +1,8 @@
+{
+  "pm_23_card": "decline",
+  "pm_24_card": "unavailable",
+  "pm_25_card": "timeout",
+  "pm_26_card": "decline",
+  "pm_26_bank": "approve",
+  "pm_30_card": "flaky"
+}

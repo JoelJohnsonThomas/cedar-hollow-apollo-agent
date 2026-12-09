@@ -1,0 +1,37 @@
+[
+  {
+    "notice_id": "DN-09-1",
+    "account_id": "CH-200109",
+    "issued_on": "now+7d",
+    "scheduled_for": "now+21d",
+    "status": "pending"
+  },
+  {
+    "notice_id": "DN-13-1",
+    "account_id": "CH-200113",
+    "issued_on": "now-74d",
+    "scheduled_for": "now-60d",
+    "status": "completed"
+  },
+  {
+    "notice_id": "DN-16-1",
+    "account_id": "CH-200116",
+    "issued_on": "now-11d",
+    "scheduled_for": "now+3d",
+    "status": "pending"
+  },
+  {
+    "notice_id": "DN-21-1",
+    "account_id": "CH-200121",
+    "issued_on": "now-7d",
+    "scheduled_for": "now+7d",
+    "status": "pending"
+  },
+  {
+    "notice_id": "DN-31-1",
+    "account_id": "CH-200131",
+    "issued_on": "now-11d",
+    "scheduled_for": "now+3d",
+    "status": "cancelled"
+  }
+]

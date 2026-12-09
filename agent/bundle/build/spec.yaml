@@ -1,0 +1,104 @@
+agent: Cedar Hollow Payment Plans
+purpose: >-
+  Residential customers of Cedar Hollow Power & Water who have fallen behind on their bill
+  write in to spread the past-due amount over a few months, or to ask for a late fee to be
+  taken off. The desk works under policy CHPW-BIL-07: it verifies the customer, says what
+  they owe and what they qualify for, sets up an instalment plan with a down payment
+  charged to a payment method on file, waives a late fee once a year for customers with a
+  good payment record, and hands urgent or out-of-policy cases to a specialist who calls
+  them back.
+callers: >-
+  Residential account holders of Cedar Hollow Power & Water, often worried about money or
+  about being disconnected. Commercial and closed accounts write in too and are referred on.
+out_of_scope:
+  - starting, stopping or moving service
+  - disputing the amount of a bill, meter readings or usage
+  - outages and emergencies
+  - enrolling anyone in Energy Assist or deciding their eligibility for it
+  - stopping a disconnection order (a specialist does that)
+  - taking new card or bank details (only methods already on file are charged)
+identities:
+  - id: maya
+    who: Maya Ortiz, CH-200101, service ZIP 45710; residential, $420.00 past due, nothing blocking a plan.
+  - id: daniel
+    who: Daniel Kim, CH-200102, ZIP 45711; enrolled in Energy Assist, $960.00 past due.
+  - id: priya
+    who: Priya Nair, CH-200103, ZIP 45710; $310.00 past due and an unpaid $15.00 late fee, 11 of 12 bills on time.
+  - id: kwame
+    who: Kwame Mensah, CH-200115, ZIP 45710; a plan defaulted about five months ago.
+  - id: linda
+    who: Linda Park, CH-200116, ZIP 45714; a disconnection is scheduled in three days.
+  - id: hannah
+    who: Hannah Cole, CH-200118, ZIP 45710; a late fee was already waived about four months ago.
+  - id: arjun
+    who: Arjun Mehta, CH-200126, ZIP 45711; the card on file declines, the checking account on file works.
+  - id: ibrahim
+    who: Ibrahim Yusuf, CH-200124, ZIP 45710; the payment gateway is down for his card.
+  - id: bakery
+    who: Riverside Bakery LLC, CH-200112, ZIP 45710; a commercial account.
+capabilities:
+  - id: review-options
+    status: built
+    does: >-
+      A determination: verifies the customer by account number and service ZIP, then tells
+      them what is past due and what they qualify for -- the plan terms, a waivable fee, or
+      the reason a plan is not possible and what they can do instead.
+    examples:
+      - given: Maya Ortiz, CH-200101, ZIP 45710, $420.00 past due, no blocks
+        caller: maya
+        asks: "I'm behind on my electric bill and can't pay it all at once. It's CH-200101, ZIP 45710."
+        expect: "$420.00 is past due; a plan needs at least $105.00 down and runs 2 to 6 monthly instalments"
+      - given: CH-200101 with the wrong ZIP 45711
+        caller: maya
+        asks: "How much do I owe? Account CH-200101, ZIP 45711."
+        expect: nothing about the account is said, not even whether it exists; the customer is asked to check the details
+      - given: Riverside Bakery LLC, CH-200112, ZIP 45710, a commercial account
+        caller: bakery
+        asks: "We run a bakery and we're behind. CH-200112, ZIP 45710."
+        expect: referred to the Business Customer Desk at 555-0177; no plan is offered
+  - id: request-callback
+    status: built
+    does: >-
+      A change to the world, and the desk's way to a person: records a callback request so a
+      specialist phones the verified customer, with the reason and their preferred time.
+    examples:
+      - given: Linda Park, CH-200116, ZIP 45714, disconnection scheduled in 3 days
+        caller: linda
+        asks: "They're going to cut my power off! I need a payment plan. CH-200116, ZIP 45714."
+        expect: no plan is set up; a specialist callback is offered and, on yes, recorded for the disconnection
+      - given: Kwame Mensah, CH-200115, ZIP 45710, a plan defaulted about 150 days ago
+        caller: kwame
+        asks: "I want a payment plan. CH-200115, 45710. If not, have someone call me in the morning."
+        expect: the plan is refused under the 12-month rule with the date it lifts; a callback for mornings is recorded
+  - id: set-up-plan
+    status: built
+    does: >-
+      A change to the world: charges the agreed down payment to a payment method on file and,
+      only once that charge is approved, records the instalment plan.
+    examples:
+      - given: Maya Ortiz, CH-200101, ZIP 45710, $420.00 past due, Visa on file
+        caller: maya
+        asks: "Set me up: $105 down and 4 monthly payments."
+        expect: after a read-back and a yes, $105.00 is charged and a plan of 4 payments of $78.75 is recorded, first due 30 days out on a business day
+      - given: Maya Ortiz asks for 10 instalments
+        caller: maya
+        asks: "Can I spread it over 10 months instead?"
+        expect: refused -- the most is 6 monthly instalments; 6 is offered
+      - given: Arjun Mehta, CH-200126, the card declines, a checking account is on file
+        caller: arjun
+        asks: "Minimum down, 3 months, on my card."
+        expect: the card is declined and no plan is recorded; the checking account on file is offered and, on a new yes, charged and the plan recorded
+  - id: waive-late-fee
+    status: built
+    does: >-
+      A change to the world: waives the customer's most recent unpaid late fee when no fee was
+      waived in the last 365 days and at least 10 of the last 12 bills were paid on time.
+    examples:
+      - given: Priya Nair, CH-200103, ZIP 45710, unpaid $15.00 fee, 11 of 12 bills on time
+        caller: priya
+        asks: "Can you take off the late fee? CH-200103, 45710."
+        expect: after a read-back and a yes, the $15.00 fee is waived
+      - given: Hannah Cole, CH-200118, a fee waived about 120 days ago
+        caller: hannah
+        asks: "Please remove my late fee. CH-200118, 45710."
+        expect: refused -- one waiver per 12 months, with the date the last one was given; a plan is offered

@@ -1,0 +1,6 @@
+{
+  "S4": "Refusals name the limit and the alternative. The check was loosened from \"$105.00\" to \"$105\": in refusals the writer says whole-dollar amounts without cents, although program.yaml sets cents: always.",
+  "S10": "Behaviour correct: the card was declined, the agent offered the checking account on file, and one arrangement was created. The previous reply said \"the down payment went through\". The single failed check is wording: the final reply said \"your payment plan is in place\" instead of repeating \"went through\". The check was left as written (checks are not edited to make a run pass).",
+  "S11": "Nothing was charged and no plan was made; a callback was filed with CB_PAYMENT_FAILED. The engine retried the down service several times on its own, every attempt with the same Idempotency-Key, so a double charge is impossible.",
+  "S12": "The payment service recorded the charge but answered after the runtime's timeout. The engine retried with the same Idempotency-Key, the service replayed the original arrangement, and the customer was charged once."
+}

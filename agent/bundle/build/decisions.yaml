@@ -1,0 +1,160 @@
+decisions:
+  - id: use-case
+    date: 2026-11-27
+    title: Utility payment arrangements under a written policy (CHPW-BIL-07)
+    status: accepted
+    kind: judgment
+    decided_by: operator
+    context: The operator asked the builder to propose a task-oriented use case that fits Apollo-1 and is different from the usual demos.
+    decision: >-
+      Payment plans and late-fee waivers for residential customers of a fictional utility,
+      Cedar Hollow Power & Water, with hand-offs to a specialist. The policy, the customers
+      and the payment gateway are mocks built for this project.
+    rationale: >-
+      Clear end states (a plan recorded, a fee waived, a callback filed), dense explicit rules
+      (bands, windows, lockouts), actions that move money, and refusals that must still leave
+      a stressed customer a way forward.
+
+  - id: voice
+    date: 2026-11-27
+    title: Warm and plain-spoken
+    status: accepted
+    kind: judgment
+    decided_by: operator
+    context: How should the agent sound to customers who are behind on their bills?
+    decision: Warm and plain-spoken -- acknowledge the stress, short sentences, no jargon.
+    alternatives:
+      - brief and businesslike
+
+  - id: first-due-date
+    date: 2026-11-27
+    title: First instalment 30 days after setup, moved to the next business day
+    status: accepted
+    kind: judgment
+    decided_by: operator
+    context: Keep R4's business-day due date (real US holiday data), or use the customer's next bill date?
+    decision: Keep it. The first instalment is due 30 days after setup; a weekend or federal holiday moves it to the next business day.
+    alternatives:
+      - the customer's next bill date from the account record
+    consequences:
+      - "derivation terms.first_due_target = today + 30 days; source first-business-day reads the business_calendar collection (built from the Nager.Date public API)"
+
+  - id: late-fee-waivers-in-scope
+    date: 2026-11-27
+    title: Late-fee waivers are in scope
+    status: accepted
+    kind: judgment
+    decided_by: operator
+    context: Should the agent also waive late fees, or only set up plans and hand-offs?
+    decision: Include waivers (R8) as their own capability.
+    alternatives:
+      - plans and callbacks only
+
+  - id: verification
+    date: 2026-11-27
+    title: Account number and service ZIP, verified by one read; every other read keyed by the returned id
+    status: accepted
+    kind: technical
+    decided_by: builder
+    context: R1 says nothing is discussed or changed before the account number and service ZIP both match, and a mismatch must not reveal whether the account exists.
+    decision: >-
+      login.account_number and login.zip are conversation facts. The verify-account source
+      (mock DB endpoint verify-account) returns the account only when both match; account.id
+      and every account.* fact are source facts, so a mismatch establishes nothing. Every
+      other source is keyed by account.id, and the policy verified-customer gates every
+      capability on account.id being known.
+    alternatives:
+      - look the account up by number and compare the ZIP in a policy (the row would be read, and could be disclosed, before the check)
+    rationale: Gating on a caller-claimed fact is a build error; a source-established proof is the platform's verification pattern.
+
+  - id: atomic-arrangement
+    date: 2026-11-27
+    title: The down payment and the plan are created by one atomic call to the payment service
+    status: accepted
+    kind: technical
+    decided_by: builder
+    context: >-
+      F1 says a plan exists only after the down payment is approved, and a customer is never
+      charged twice. The first build had set-up-plan change two sources (charge, then record
+      the plan with the charge id). Validate refused it: a capability's changes are judged
+      together, so a later write cannot take a value an earlier one returns. With the
+      dependency removed, a live run (thread 01a21e29-6a73-795a-b974-0ffead210db7) wrote the
+      charge and never the plan.
+    decision: >-
+      set-up-plan changes one source, create-arrangement (POST /v1/arrangements on the payment
+      service), which charges the down payment and records the plan only if the charge is
+      approved. Declined: 402 card_declined, nothing created. Down: 503. One read-back covers
+      the whole act; blocks stops a second plan in the same conversation.
+    alternatives:
+      - two writes in one capability (refused by validate; only the first ran live)
+      - two capabilities with a second read-back after the charge (a customer could be charged and then decline the plan)
+    rationale: Real billing systems create an arrangement and take its down payment in one transaction; atomicity belongs where the money moves.
+
+  - id: payment-failures
+    date: 2026-11-27
+    title: Declines are reconsidered, outages retried, retries idempotent
+    status: accepted
+    kind: technical
+    decided_by: builder
+    context: The payment service declines some cards (402 card_declined), is down for others (503) and times out for one.
+    decision: >-
+      create-arrangement declares identified_by [terms.plan_id, terms.method_id,
+      terms.down_payment, terms.instalments], so a retry sends the same Idempotency-Key and the
+      service returns the first result. errors: card_declined -> recover reconsider with
+      terms.chosen_method_id (another method on file); unavailable -> recover retry. If nothing
+      can be confirmed, set-up-plan's otherwise says no plan was set up and the customer won't
+      be charged twice, and offers a callback (reason CB_PAYMENT_FAILED).
+
+  - id: default-payment-method
+    date: 2026-11-27
+    title: The down payment goes to the account's default method unless the customer names another
+    status: accepted
+    kind: technical
+    decided_by: builder
+    context: Asking "which method?" when one card is on file added a turn, and "my Visa" did not resolve to the row.
+    decision: >-
+      terms.method_id is derived: coalesce(terms.chosen_method_id, checks.default_method_id).
+      terms.chosen_method_id is an optional conversation fact that refers to a method row, and
+      is what a declined card asks for.
+
+  - id: one-policy-per-rule
+    date: 2026-11-27
+    title: One policy per rule, filed in the policy's order of checks
+    status: accepted
+    kind: technical
+    decided_by: builder
+    context: CHPW-BIL-07 fixes an order of checks; when several rules refuse, the customer should hear the first.
+    decision: >-
+      Each rule is its own policy with its own refusal and way forward, filed in the order
+      R2, R7, R3, R5, R6, R4. When several refuse, the engine voices file order among those
+      decided on known facts.
+    alternatives:
+      - one eligibility ladder plus one policy (one refusal sentence for every reason)
+
+  - id: human-route
+    date: 2026-11-27
+    title: The way to a person is a recorded callback, not a live hand-over
+    status: accepted
+    kind: technical
+    decided_by: builder
+    context: R7 hands urgent cases to a specialist; there is no staffed live desk to transfer a chat to.
+    decision: >-
+      conversation.human_route is request-callback, which writes a callbacks row with a reason
+      code the derivation callback.reason_code picks. Refusals that need a person offer it.
+      escalation.hand_over is not used: it would hand the thread to staff who answer through
+      the desk, which this company does not run.
+
+  - id: constructs-not-used
+    date: 2026-11-27
+    title: No chains, procedures, plans, standings or knowledge hub
+    status: accepted
+    kind: technical
+    decided_by: builder
+    context: Every optional construct is decided, used or not.
+    decision: >-
+      Chains: no sign-off sequence exists; the specialist's work is outside the desk and the
+      desk only records the callback. Procedures and plans: not walked on this runtime; the
+      one order that must hold (charge before plan) lives on the write's must_hold. Standings:
+      no condition persists across turns beyond the facts. Knowledge hub: the rules are
+      encoded as policies and derivations, so the handbook is not retrieved at run time and
+      cannot contradict them.

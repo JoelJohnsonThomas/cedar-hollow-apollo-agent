@@ -1,0 +1,39 @@
+id: set-up-plan
+intent: Create the agreed payment plan -- the down payment charged to a payment method on file and the plan recorded, in one call.
+use_when: >-
+  The customer agrees to a payment plan or states the terms they want -- a down payment ("the
+  minimum", an amount) or a number of monthly payments. Not when they only say they're behind.
+offer: set up a payment plan
+needs: [account.id, terms.down_payment, terms.instalments, terms.method_id]
+optional: [terms.chosen_method_id, terms.down_payment_stated]
+reads: [verify-account, account-plans, account-notices, payment-methods, first-business-day]
+changes: [create-arrangement]
+confirm:
+  show:
+    - "A down payment of {terms.down_payment} is charged today to your payment method on file."
+    - "Then {terms.instalments} monthly payments of {terms.instalment_amount}, the first due {terms.first_due_date}."
+    - say: "The last payment is {terms.last_instalment}, to even out the cents."
+      when: "terms.last_instalment != terms.instalment_amount"
+  warn:
+    - The down payment is charged as soon as you say yes.
+report:
+  outcomes:
+    - id: plan-recorded
+      when: "times(set-up-plan) >= 1"
+      say: You're all set -- the down payment went through and your payment plan is in place.
+      context: >-
+        What happens next, if the customer asks: each monthly payment appears on their regular
+        Cedar Hollow bill and is paid the usual way. If a payment is missed, the plan can
+        default, and after a default a new plan can't be set up for 12 months. They can ask
+        about the plan here any time.
+  otherwise:
+    id: not-confirmed
+    say: >-
+      I couldn't complete the down payment, so no plan has been set up yet, and you won't be
+      charged twice for it. I can try another payment method on file, or have a specialist call you.
+    offer: [set-up-plan, request-callback]
+  always:
+    - when: "arrangement.status == 'active'"
+      say: "Your plan reference is {arrangement.id}, and the down payment's confirmation number is {arrangement.charge_id}."
+    - when: "arrangement.status == 'active'"
+      say: "{terms.instalments} monthly payments of {terms.instalment_amount} follow, the first due {terms.first_due_date}."

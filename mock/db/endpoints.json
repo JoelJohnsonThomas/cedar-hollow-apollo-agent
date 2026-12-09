@@ -1,0 +1,101 @@
+{
+  "_comment": "Named mock-DB endpoints the agent's sources call (POST /<slug>/execute). All 10 were verified live on 2026-11-27: reads, gte/eq filters, literal values, orderBy+limit, insert with server-side 'now', guarded update (a second waive matches nothing → 422 no_results).",
+  "endpoints": [
+    {
+      "slug": "verify-account",
+      "description": "Identity check (R1): returns the account only when BOTH account number and service ZIP match. Empty result = not verified; never reveals whether the number exists.",
+      "paramSchema": { "account_id": { "type": "string", "required": true }, "service_zip": { "type": "string", "required": true } },
+      "spec": { "kind": "read", "collection": "accounts", "where": [
+        { "column": "account_id", "op": "eq", "param": "account_id" },
+        { "column": "service_zip", "op": "eq", "param": "service_zip" } ] }
+    },
+    {
+      "slug": "get-late-fees",
+      "description": "All late fees on an account, unpaid and waived (R8 needs both).",
+      "paramSchema": { "account_id": { "type": "string", "required": true } },
+      "spec": { "kind": "read", "collection": "late_fees", "where": [{ "column": "account_id", "op": "eq", "param": "account_id" }] }
+    },
+    {
+      "slug": "get-payment-plans",
+      "description": "Every plan on an account: active (R5), defaulted with defaulted_on (R6), completed.",
+      "paramSchema": { "account_id": { "type": "string", "required": true } },
+      "spec": { "kind": "read", "collection": "payment_plans", "where": [{ "column": "account_id", "op": "eq", "param": "account_id" }] }
+    },
+    {
+      "slug": "get-disconnection-notices",
+      "description": "Disconnection notices with scheduled_for and status (R7: only pending ones count).",
+      "paramSchema": { "account_id": { "type": "string", "required": true } },
+      "spec": { "kind": "read", "collection": "disconnection_notices", "where": [{ "column": "account_id", "op": "eq", "param": "account_id" }] }
+    },
+    {
+      "slug": "get-payment-methods",
+      "description": "Tokenized payment methods on file (no card numbers), for the down payment.",
+      "paramSchema": { "account_id": { "type": "string", "required": true } },
+      "spec": { "kind": "read", "collection": "payment_methods", "where": [{ "column": "account_id", "op": "eq", "param": "account_id" }] }
+    },
+    {
+      "slug": "get-callbacks",
+      "description": "Specialist callbacks already requested for an account (avoid duplicates).",
+      "paramSchema": { "account_id": { "type": "string", "required": true } },
+      "spec": { "kind": "read", "collection": "callbacks", "where": [{ "column": "account_id", "op": "eq", "param": "account_id" }] }
+    },
+    {
+      "slug": "business-days-from",
+      "description": "Business days on or after a date, in date order (R4 due dates). First row = next business day. Built from real US holidays (Nager.Date).",
+      "paramSchema": { "on_or_after": { "type": "string", "required": true } },
+      "spec": { "kind": "read", "collection": "business_calendar", "where": [
+        { "column": "date", "op": "gte", "param": "on_or_after" },
+        { "column": "is_business_day", "op": "eq", "value": true } ],
+        "orderBy": [{ "column": "date", "dir": "asc" }], "limit": 1 }
+    },
+    {
+      "slug": "create-payment-plan",
+      "description": "ACTION: records a new active plan (R4). Only call after the down payment charge is approved (F1).",
+      "paramSchema": {
+        "plan_id": { "type": "string", "required": true },
+        "account_id": { "type": "string", "required": true },
+        "total_amount": { "type": "number", "required": true },
+        "down_payment": { "type": "number", "required": true },
+        "instalments": { "type": "integer", "required": true },
+        "instalment_amount": { "type": "number", "required": true },
+        "first_due_date": { "type": "string", "required": true },
+        "down_payment_charge_id": { "type": "string", "required": true },
+        "reason_code": { "type": "string", "required": true }
+      },
+      "spec": { "kind": "insert", "collection": "payment_plans", "values": {
+        "plan_id": { "param": "plan_id" }, "account_id": { "param": "account_id" },
+        "status": { "value": "active" }, "created_on": { "value": "now" },
+        "total_amount": { "param": "total_amount" }, "down_payment": { "param": "down_payment" },
+        "instalments": { "param": "instalments" }, "instalment_amount": { "param": "instalment_amount" },
+        "first_due_date": { "param": "first_due_date" }, "instalments_paid": { "value": 0 },
+        "down_payment_charge_id": { "param": "down_payment_charge_id" }, "reason_code": { "param": "reason_code" } } }
+    },
+    {
+      "slug": "waive-late-fee",
+      "description": "ACTION: marks one UNPAID late fee as waived (R8). The status=unpaid guard means a second call changes nothing.",
+      "paramSchema": { "fee_id": { "type": "string", "required": true }, "account_id": { "type": "string", "required": true } },
+      "spec": { "kind": "update", "collection": "late_fees",
+        "set": { "status": { "value": "waived" }, "waived_on": { "value": "now" }, "waived_reason": { "value": "WAIVER_GOOD_HISTORY" } },
+        "where": [
+          { "column": "fee_id", "op": "eq", "param": "fee_id" },
+          { "column": "account_id", "op": "eq", "param": "account_id" },
+          { "column": "status", "op": "eq", "value": "unpaid" } ] }
+    },
+    {
+      "slug": "create-callback",
+      "description": "ACTION: hands the customer to a specialist (R7, F1). reason_code from the policy's code table.",
+      "paramSchema": {
+        "callback_id": { "type": "string", "required": true },
+        "account_id": { "type": "string", "required": true },
+        "reason_code": { "type": "string", "required": true },
+        "summary": { "type": "string", "required": true },
+        "preferred_time": { "type": "string" }
+      },
+      "spec": { "kind": "insert", "collection": "callbacks", "values": {
+        "callback_id": { "param": "callback_id" }, "account_id": { "param": "account_id" },
+        "reason_code": { "param": "reason_code" }, "summary": { "param": "summary" },
+        "preferred_time": { "param": "preferred_time" }, "requested_on": { "value": "now" },
+        "status": { "value": "open" } } }
+    }
+  ]
+}

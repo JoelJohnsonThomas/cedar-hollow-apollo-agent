@@ -1,0 +1,32 @@
+id: request-callback
+intent: File a request for a specialist to phone the verified customer back.
+use_when: >-
+  The customer wants to talk to a person or have someone call them, or accepts a specialist
+  callback the desk offered.
+offer: have a specialist call you
+explain: >-
+  Some situations -- a disconnection that's days away, a medical protection on the account,
+  a large balance, or a plan that was missed -- need a specialist who can do things I can't,
+  like stopping a disconnection order or agreeing to different terms.
+needs: [account.id]
+optional: [handoff.preferred_time]
+reads: [verify-account, account-notices, account-plans]
+changes: [create-callback]
+confirm:
+  show:
+    - "A specialist from Cedar Hollow calls you about {handoff.reason_text}."
+    - say: "They'll aim for {handoff.preferred_time}."
+      when: handoff.preferred_time is known
+report:
+  outcomes:
+    - id: callback-filed
+      when: "outcome('create-callback') == 'found'"
+      say: Done -- a specialist will call you. Nothing else on your account has changed.
+  otherwise:
+    id: not-confirmed
+    say: >-
+      I couldn't confirm the callback request went through. Our phone line can help directly
+      at 555-0142.
+  always:
+    - when: "outcome('create-callback') == 'found'"
+      say: "Your reference is {callback.id}."

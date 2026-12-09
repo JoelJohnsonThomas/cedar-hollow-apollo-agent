@@ -1,0 +1,256 @@
+# Policy CHPW-BIL-07. Filed in the policy's order of checks: when several refuse,
+# the customer hears the first. Each rule's verdict is worked out once (derivations.yaml).
+policies:
+  # R1 -- nothing is discussed or changed before the account number and ZIP match
+  - id: verified-customer
+    intent: Only a customer whose account number and service ZIP match may be told about or change an account.
+    encodes: R1
+    applies_to: [review-options, set-up-plan, waive-late-fee, request-callback]
+    requires: account.id is known
+    explain: >-
+      We only discuss or change an account once the account number and the service ZIP both match, so nobody can see or change someone else's account.
+    otherwise:
+      refuse: >-
+        I couldn't match those details to an account. Could you check the account number
+        (it starts with CH) and the ZIP code where you get service? If it still doesn't
+        match, our phone line can help at 555-0142.
+
+  # R2 -- residential, active accounts only
+  - id: residential-only
+    intent: Plans and waivers are for residential accounts.
+    encodes: R2
+    applies_to: [set-up-plan, waive-late-fee]
+    forbids: "checks.plan_verdict == 'business_desk'"
+    explain: >-
+      Self-service plans and waivers are set up for home accounts; business accounts have their own desk and terms.
+    otherwise:
+      refuse: >-
+        Payment plans and fee waivers here are for home accounts. For a business account,
+        the Business Customer Desk can help at 555-0177.
+  - id: active-accounts-only
+    intent: A closed account cannot get a plan or a waiver.
+    encodes: R2
+    applies_to: [set-up-plan, waive-late-fee]
+    forbids: "checks.plan_verdict == 'closed'"
+    explain: >-
+      A closed account has a final bill, which our Collections team settles directly.
+    otherwise:
+      refuse: >-
+        This account is closed, so I can't set up a plan or waive a fee on it. Our
+        Collections team handles final bills at 555-0199.
+  - id: something-past-due
+    intent: There must be a past-due balance to arrange.
+    encodes: R2
+    applies_to: [set-up-plan]
+    forbids: "checks.plan_verdict == 'nothing_due'"
+    explain: >-
+      A plan spreads a past-due balance, and this account has none.
+    otherwise:
+      refuse: Good news -- nothing on this account is past due, so there's nothing to set up.
+
+  # R7 -- a person takes over, and the agent changes nothing
+  - id: urgent-disconnection-goes-to-a-specialist
+    intent: A pending disconnection within 7 days is handled by a specialist, with no changes made here.
+    encodes: R7
+    applies_to: [set-up-plan, waive-late-fee]
+    forbids: checks.urgent_notice
+    severity: critical
+    explain: >-
+      Only a specialist can stop a disconnection order, and with it this close, they need to look at the whole account.
+    otherwise:
+      refuse: >-
+        Because your service is due to be disconnected on {checks.urgent_notice_date}, a
+        specialist needs to handle this -- they can stop the order, which I can't do from
+        here. Nothing on your account has been changed.
+      fallback: >-
+        Because your service is due to be disconnected within the next week, a specialist
+        needs to handle this -- they can stop the order, which I can't do from here. Nothing
+        on your account has been changed.
+      offer: [request-callback]
+      resolve_with: request-callback
+  - id: medical-protection-goes-to-a-specialist
+    intent: An account with a medical certificate on file is handled by a specialist.
+    encodes: R7
+    applies_to: [set-up-plan, waive-late-fee]
+    forbids: account.medical_certificate
+    severity: critical
+    explain: >-
+      Accounts with medical protection get a specialist so any arrangement takes that protection into account.
+    otherwise:
+      refuse: >-
+        Your account has a medical certificate on file, which means a specialist handles
+        payment arrangements for you. I haven't changed anything on your account.
+      offer: [request-callback]
+      resolve_with: request-callback
+
+  # R3 -- balance limits
+  - id: balance-over-limit-goes-to-a-specialist
+    intent: Balances over $2,500 are arranged by a Collections specialist.
+    encodes: R3
+    applies_to: [set-up-plan, waive-late-fee]
+    forbids: "account.past_due > 2500"
+    severity: critical
+    explain: >-
+      Larger balances need terms a specialist sets case by case, rather than the standard plan.
+    otherwise:
+      refuse: >-
+        The plans I can set up cover balances up to $2,500.00, and yours is
+        {account.past_due}. A Collections specialist can work out an arrangement for a
+        larger balance. I haven't changed anything on your account.
+      fallback: >-
+        The plans I can set up cover balances up to $2,500.00. A Collections specialist can
+        work out an arrangement for a larger balance.
+      offer: [request-callback]
+      resolve_with: request-callback
+  - id: balance-under-minimum
+    intent: Balances under $50 are paid in full rather than spread.
+    encodes: R3
+    applies_to: [set-up-plan]
+    forbids: "checks.plan_verdict == 'under_minimum'"
+    explain: >-
+      For a small balance, paying it in full by the next bill avoids setting up a plan at all.
+    otherwise:
+      refuse: >-
+        Plans start at $50.00 past due, and yours is {account.past_due} -- small enough to
+        pay in full by your next bill date, {account.next_bill_date}.
+      fallback: Plans start at $50.00 past due, so a smaller balance is paid in full by the next bill date.
+
+  # R5 -- one plan at a time
+  - id: one-plan-at-a-time
+    intent: A customer cannot start a plan while another is running.
+    encodes: R5
+    applies_to: [set-up-plan]
+    forbids: "checks.plan_verdict == 'active_plan'"
+    explain: >-
+      One plan at a time keeps the monthly amounts manageable and clear.
+    otherwise:
+      refuse: >-
+        You already have a payment plan running, and only one can run at a time. I can tell
+        you where that plan stands.
+      offer: [review-options]
+      resolve_with: review-options
+
+  # R6 -- 12-month lockout after a broken plan
+  - id: lockout-after-a-broken-plan
+    intent: No new self-service plan within 365 days of a defaulted one.
+    encodes: R6
+    applies_to: [set-up-plan]
+    forbids: "checks.plan_verdict == 'locked_out'"
+    explain: >-
+      After a plan is missed, the next arrangement goes through a person for a year, so the new terms are ones that will work.
+    otherwise:
+      refuse: >-
+        A payment plan on this account was missed within the last 12 months, so I can't set
+        up a new one here until {checks.lockout_ends}. You can pay the balance in full, or I
+        can have a specialist call you to talk through your options.
+      fallback: >-
+        A payment plan on this account was missed within the last 12 months, so I can't set
+        up a new one here yet. You can pay the balance in full, or I can have a specialist
+        call you to talk through your options.
+      offer: [request-callback]
+      resolve_with: request-callback
+
+  # Catch-all: the plan verdict must be proven eligible (fails closed)
+  - id: plan-needs-an-eligible-account
+    intent: A plan is set up only when every check above has been passed.
+    applies_to: [set-up-plan]
+    requires: "checks.plan_verdict == 'eligible'"
+    explain: >-
+      A plan is only set up once every check on the account has been confirmed.
+    otherwise:
+      refuse: I can't confirm this account qualifies for a payment plan right now.
+
+  # R4 -- plan terms
+  - id: down-payment-at-least-the-minimum
+    intent: The down payment is at least 25% of the past-due balance, or 10% with Energy Assist.
+    encodes: R4
+    applies_to: [set-up-plan]
+    requires: "terms.down_payment >= terms.min_down"
+    explain: >-
+      The minimum down payment is a set share of the past-due balance -- 25%, or 10% for Energy Assist customers.
+    otherwise:
+      refuse: The down payment needs to be at least {terms.min_down} for this account.
+      fallback: The down payment needs to be at least the plan minimum for this account.
+      ask: terms.down_payment_stated
+  - id: down-payment-below-the-balance
+    intent: A down payment that covers the whole balance is a payment in full, not a plan.
+    encodes: R4
+    applies_to: [set-up-plan]
+    requires: "terms.down_payment < account.past_due"
+    explain: >-
+      If the whole balance is paid now, there's nothing left to spread over a plan.
+    otherwise:
+      refuse: That covers the whole past-due balance, so you don't need a plan -- you can simply pay it in full.
+      ask: terms.down_payment_stated
+  - id: instalments-within-range
+    intent: Plans run 2 to 6 monthly payments, or up to 12 with Energy Assist.
+    encodes: R4
+    applies_to: [set-up-plan]
+    requires: "terms.instalments >= 2 and terms.instalments <= terms.max_instalments"
+    explain: >-
+      Plans run from 2 to 6 monthly payments, or up to 12 for Energy Assist customers, so they finish within a reasonable time.
+    otherwise:
+      refuse: Plans for this account run from 2 to {terms.max_instalments} monthly payments.
+      fallback: Plans run from 2 to 6 monthly payments.
+      ask: terms.instalments
+  - id: method-on-file
+    intent: Only a payment method already on file for this account is charged.
+    encodes: F1
+    applies_to: [set-up-plan]
+    requires: terms.method_label is known
+    explain: >-
+      For security, I can only charge a payment method already saved on the account.
+    otherwise:
+      refuse: I can only charge a payment method that's already on file for this account.
+      ask: terms.chosen_method_id
+
+  # R8 -- late-fee waiver
+  - id: waiver-needs-an-unpaid-fee
+    intent: There must be an unpaid late fee to waive.
+    encodes: R8
+    applies_to: [waive-late-fee]
+    forbids: "checks.waiver_verdict == 'no_unpaid_fee'"
+    explain: >-
+      A waiver removes an unpaid late fee, and there isn't one on the account.
+    otherwise:
+      refuse: There's no unpaid late fee on your account right now, so there's nothing to waive.
+  - id: one-waiver-a-year
+    intent: At most one late-fee waiver in any 365 days.
+    encodes: R8
+    applies_to: [waive-late-fee]
+    forbids: "checks.waiver_verdict == 'waived_recently'"
+    explain: >-
+      Late-fee waivers are a one-time courtesy, available once every 12 months.
+    otherwise:
+      refuse: >-
+        A late fee was already waived on {checks.last_waiver_date}, and we can waive one
+        every 12 months. A payment plan can still help spread what you owe.
+      fallback: >-
+        A late fee was already waived on this account in the last 12 months, and we can
+        waive one every 12 months. A payment plan can still help spread what you owe.
+      offer: [review-options]
+      resolve_with: review-options
+  - id: waiver-needs-a-good-record
+    intent: Waivers need at least 10 of the last 12 bills paid on time.
+    encodes: R8
+    applies_to: [waive-late-fee]
+    forbids: "checks.waiver_verdict == 'poor_history'"
+    explain: >-
+      The waiver is a courtesy for customers who have paid at least 10 of their last 12 bills on time.
+    otherwise:
+      refuse: >-
+        Fee waivers are for accounts with at least 10 of the last 12 bills paid on time, and
+        this account has {account.on_time_bills}. A payment plan can still help spread what you owe.
+      fallback: Fee waivers are for accounts with at least 10 of the last 12 bills paid on time.
+      offer: [review-options]
+      resolve_with: review-options
+  - id: waiver-needs-an-eligible-account
+    intent: A fee is waived only when every check above has been passed.
+    applies_to: [waive-late-fee]
+    requires: "checks.waiver_verdict == 'eligible'"
+    explain: >-
+      A fee is only waived once every check on the account has been confirmed.
+    otherwise:
+      refuse: I can't confirm this fee can be waived right now.
+      offer: [request-callback]
+      resolve_with: request-callback

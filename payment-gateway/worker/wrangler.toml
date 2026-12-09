@@ -1,0 +1,19 @@
+# Cloudflare Worker host for the mock payment service (free plan).
+# Deploy:  cd payment-gateway/worker && npx wrangler login && npx wrangler deploy
+# Secret:  <token> | npx wrangler secret put GATEWAY_TOKEN   (the same value as the Apollo vault's GATEWAY_TOKEN)
+name = "chpw-mock-payments"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+TIMEOUT_DELAY_MS = "90000"
+
+# One Durable Object holds the service's state, so idempotent retries and the
+# "fails once, then works" behavior see the same memory on every request.
+[[durable_objects.bindings]]
+name = "STATE"
+class_name = "PaymentState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PaymentState"]
